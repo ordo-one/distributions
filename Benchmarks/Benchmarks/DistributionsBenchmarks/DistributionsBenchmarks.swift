@@ -61,7 +61,7 @@ let benchmarks: @Sendable () -> Void = {
         "DistributionBasis - single channel (9 targets)",
         configuration: config
     ) { (benchmark: Benchmark) in
-        var random: PseudoRandom = .init(seed: 42)
+        var random: PseudoRandom = .init(seed: 13)
         for _: Int in benchmark.scaledIterations {
             var targets: [(target: BenchmarkTarget, weight: Float)] = []
             targets.reserveCapacity(20)
@@ -95,7 +95,7 @@ let benchmarks: @Sendable () -> Void = {
         guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
             return
         }
-        var random: PseudoRandom = .init(seed: 42)
+        var random: PseudoRandom = .init(seed: 13)
         for _: Int in benchmark.scaledIterations {
             if  let basis: InlineDistributionBasis<4, BenchmarkTarget> = .create(
                     {
@@ -130,7 +130,7 @@ let benchmarks: @Sendable () -> Void = {
         "DistributionBasis - dual channel (13 targets)",
         configuration: config
     ) { (benchmark: Benchmark) in
-        var random: PseudoRandom = .init(seed: 42)
+        var random: PseudoRandom = .init(seed: 13)
         for _: Int in benchmark.scaledIterations {
             var targets: [(target: BenchmarkTarget, weight: Float)] = []
             targets.reserveCapacity(20)
@@ -166,7 +166,7 @@ let benchmarks: @Sendable () -> Void = {
         guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
             return
         }
-        var random: PseudoRandom = .init(seed: 42)
+        var random: PseudoRandom = .init(seed: 13)
         for _: Int in benchmark.scaledIterations {
             if  let basis: InlineDistributionBasis<4, BenchmarkTarget> = .create(
                     {
@@ -217,26 +217,26 @@ let benchmarks: @Sendable () -> Void = {
         "DistributionBasis - lossy dual channel",
         configuration: config
     ) { (benchmark: Benchmark) in
-        var random: PseudoRandom = .init(seed: 42)
+        var random: PseudoRandom = .init(seed: 13)
         for _: Int in benchmark.scaledIterations {
             var targets: [(target: BenchmarkTarget, weight: Float)] = []
             targets.reserveCapacity(20)
             var stayingPrimary: Float = 0
             var stayingSecondary: Float = 0
             for i: Int in 0 ..< 6 {
-                let w: Float = weightsPrimary[i]
+                let weight: Float = weightsPrimary[i]
                 if  openMask[i] {
-                    targets.append((.init(channel: .primary, id: UInt8.init(i)), w))
+                    targets.append((.init(channel: .primary, id: UInt8.init(i)), weight))
                 } else {
-                    stayingPrimary += w
+                    stayingPrimary += weight
                 }
             }
             for i: Int in 0 ..< 9 {
-                let w: Float = weightsSecondary[i]
+                let weight: Float = weightsSecondary[i]
                 if  openMask[i] {
-                    targets.append((.init(channel: .secondary, id: UInt8.init(i)), w))
+                    targets.append((.init(channel: .secondary, id: UInt8.init(i)), weight))
                 } else {
-                    stayingSecondary += w
+                    stayingSecondary += weight
                 }
             }
             if  stayingPrimary > 0 {
@@ -269,7 +269,7 @@ let benchmarks: @Sendable () -> Void = {
         guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
             return
         }
-        var random: PseudoRandom = .init(seed: 42)
+        var random: PseudoRandom = .init(seed: 13)
         for _: Int in benchmark.scaledIterations {
             if  let basis: InlineDistributionBasis<4, BenchmarkTarget> = .create(
                     {

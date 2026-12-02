@@ -89,15 +89,15 @@ extension InlineDistributionBasis.Builder {
             let weight: Float = self[weight: i]
             var j: Int = i
             while j > 0 {
-                let prev: Int = j - 1
-                let prevWeight: Float = self[weight: prev]
-                if  prevWeight <= weight {
+                let previous: Int = j - 1
+                let previousWeight: Float = self[weight: previous]
+                if  previousWeight <= weight {
                     break
                 }
-                let prevTarget: Target? = self[target: prev]
-                self[target: j] = prevTarget
-                self[weight: j] = prevWeight
-                j = prev
+                let previousTarget: Target? = self[target: previous]
+                self[target: j] = previousTarget
+                self[weight: j] = previousWeight
+                j = previous
             }
             self[target: j] = target
             self[weight: j] = weight
@@ -108,8 +108,8 @@ extension InlineDistributionBasis.Builder {
         var sum: Float = 0
 
         for i: Int in 0 ..< count {
-            let w: Float = self[weight: i]
-            sum = min(1, sum + w * scale)
+            let weight: Float = self[weight: i]
+            sum = min(1, sum + weight * scale)
             self[weight: i] = sum
         }
 
