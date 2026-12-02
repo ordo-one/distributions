@@ -1,4 +1,4 @@
-// swift-tools-version:6.1
+// swift-tools-version:6.2
 import PackageDescription
 
 let package: Package = .init(
@@ -31,6 +31,13 @@ let package: Package = .init(
             ],
         ),
 
+        .testTarget(
+            name: "DistributionsTests",
+            dependencies: [
+                .target(name: "Distributions"),
+                .target(name: "Random"),
+            ],
+        ),
         .testTarget(
             name: "RandomTests",
             dependencies: [

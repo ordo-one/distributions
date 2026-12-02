@@ -1,4 +1,4 @@
-// swift-tools-version:6.1
+// swift-tools-version:6.2
 import PackageDescription
 
 let package: Package = .init(
@@ -12,6 +12,18 @@ let package: Package = .init(
         .package(url: "https://github.com/ordo-one/package-benchmark", from: "1.4.0"),
     ],
     targets: [
+        .executableTarget(
+            name: "DistributionsBenchmarks",
+            dependencies: [
+                .product(name: "Distributions", package: "distributions"),
+                .product(name: "Random", package: "distributions"),
+                .product(name: "Benchmark", package: "package-benchmark"),
+            ],
+            path: "Benchmarks/DistributionsBenchmarks",
+            plugins: [
+                .plugin(name: "BenchmarkPlugin", package: "package-benchmark")
+            ]
+        ),
         .executableTarget(
             name: "RandomBenchmarks",
             dependencies: [
