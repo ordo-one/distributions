@@ -65,7 +65,7 @@ extension InlineDistributionBasis.Builder {
         let end: Int = self.count
         self.grandTotal += weight
 
-        if  channelLossy || end == start {
+        if  channelLossy {
             self.lossy = true
         }
 

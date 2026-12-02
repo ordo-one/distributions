@@ -207,12 +207,12 @@ let benchmarks: @Sendable () -> Void = {
         }
     }
 
-    // 3. Heavily rejected (lossy) dual channel: only targets with `openMask[i]` are admitted.
+    // 3. Heavily rejected (lossy) dual channel: only targets with `openMask[i]` are included.
     //    To prevent `DistributionBasis.create(from:rescale:)` from redistributing rejected
     //    mass onto surviving targets, the `DistributionBasis` case accumulates rejected weight
     //    into synthetic `staying*` sink entries (`id == 0`) and filters them out in `yield`.
-    //    `InlineDistributionBasis` passes `admitted: 0` directly and keeps the rejected share
-    //    unallocated in the sub-unit CDF tail.
+    //    `InlineDistributionBasis` calls `reject(weight:)` directly and keeps the rejected
+    //    share unallocated in the sub-unit CDF tail.
     Benchmark(
         "DistributionBasis - lossy dual channel",
         configuration: config
@@ -275,22 +275,26 @@ let benchmarks: @Sendable () -> Void = {
                     {
                         $0.channel(weight: 0.002) {
                             for i: Int in 0 ..< 6 {
-                                let admitted: Float = (i == 0 || !openMask[i]) ? 0 : 1
-                                $0.add(
-                                    .init(channel: .primary, id: UInt8.init(i)),
-                                    weight: weightsPrimary[i],
-                                    admitted: admitted
-                                )
+                                if  i == 0 || !openMask[i] {
+                                    $0.reject(weight: weightsPrimary[i])
+                                } else {
+                                    $0.add(
+                                        .init(channel: .primary, id: UInt8.init(i)),
+                                        weight: weightsPrimary[i]
+                                    )
+                                }
                             }
                         }
                         $0.channel(weight: 0.001) {
                             for i: Int in 0 ..< 9 {
-                                let admitted: Float = (i == 0 || !openMask[i]) ? 0 : 1
-                                $0.add(
-                                    .init(channel: .secondary, id: UInt8.init(i)),
-                                    weight: weightsSecondary[i],
-                                    admitted: admitted
-                                )
+                                if  i == 0 || !openMask[i] {
+                                    $0.reject(weight: weightsSecondary[i])
+                                } else {
+                                    $0.add(
+                                        .init(channel: .secondary, id: UInt8.init(i)),
+                                        weight: weightsSecondary[i]
+                                    )
+                                }
                             }
                         }
                     }
