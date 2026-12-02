@@ -41,22 +41,23 @@ import Testing
         }
     }
 
-    @Test static func LossyAdmittedDoesNotReinflateSurvivors() throws {
+    @Test static func RejectedMassDoesNotReinflateSurvivors() throws {
         guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
             return
         }
         let basis: InlineDistributionBasis<2, Int> = try #require(
             .create {
                 $0.channel(weight: 1) {
-                    $0.add(0, weight: 1, admitted: 1)
-                    $0.add(1, weight: 3, admitted: 0)
-                    $0.add(2, weight: 2, admitted: 0.5)
+                    $0.add(0, weight: 1)
+                    $0.reject(weight: 3)
+                    $0.add(2, weight: 1)
+                    $0.reject(weight: 1)
                     $0.reject(weight: 4)
                 }
             }
         )
 
-        // Raw channel total = 1 + 3 + 2 + 4 = 10.
+        // Raw channel total = 1 + 3 + 1 + 1 + 4 = 10.
         // Target 0 should get 1/10 = 10%, target 2 should get 1/10 = 10%, 80% stay unallocated.
         var random: PseudoRandom = .init(seed: 2)
         var totals: [Int: Int64] = [:]
@@ -79,17 +80,17 @@ import Testing
         guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
             return
         }
-        // Channel A (weight 3) has all mass rejected; Channel B (weight 1) is fully admitted.
+        // Channel A (weight 3) has all mass rejected; Channel B (weight 1) is unrejected.
         // Channel B must receive 1/4 = 25% of draws, NOT 100%.
         let basis: InlineDistributionBasis<1, Int> = try #require(
             .create {
                 $0.channel(weight: 3) {
-                    $0.add(0, weight: 2, admitted: 0)
+                    $0.reject(weight: 2)
                     $0.reject(weight: 1)
                 }
                 $0.channel(weight: 1) {
-                    $0.add(1, weight: 1, admitted: 1)
-                    $0.add(2, weight: 3, admitted: 1)
+                    $0.add(1, weight: 1)
+                    $0.add(2, weight: 3)
                 }
             }
         )
@@ -116,11 +117,11 @@ import Testing
         }
         let none: InlineDistributionBasis<1, Int>? = .create {
             $0.channel(weight: 1) {
-                $0.add(0, weight: 2, admitted: 0)
+                $0.reject(weight: 2)
                 $0.reject(weight: 3)
             }
             $0.channel(weight: 0) {
-                $0.add(1, weight: 5, admitted: 1)
+                $0.add(1, weight: 5)
             }
         }
         #expect(none == nil)
@@ -153,7 +154,9 @@ import Testing
             .create {
                 $0.channel(weight: 1) {
                     for i: Int in 0 ..< targetCount {
-                        $0.add(i, weight: Float.init(targetCount - i), admitted: 0.5)
+                        let weight: Float = .init(targetCount - i)
+                        $0.add(i, weight: 0.5 * weight)
+                        $0.reject(weight: 0.5 * weight)
                     }
                 }
             }
