@@ -20,6 +20,16 @@ extension InlineDistributionBasis {
 }
 @available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
 extension InlineDistributionBasis.Builder {
+    @inlinable @inline(__always) subscript(weight i: Int) -> Float {
+        _read { yield self.weightCDF[i >> 2][i & 3] }
+        _modify { yield &self.weightCDF[i >> 2][i & 3] }
+    }
+
+    @inlinable @inline(__always) subscript(target i: Int) -> Target? {
+        _read { yield self.targets[i >> 2][i & 3] }
+        _modify { yield &self.targets[i >> 2][i & 3] }
+    }
+
     /// Adds a normalization channel whose full pre-rejection mass contributes `weight` to the
     /// distribution.
     ///
@@ -39,14 +49,14 @@ extension InlineDistributionBasis.Builder {
         do {
             try body(&channel)
         } catch {
-            self = channel.finish()
+            self = channel.builder
             self.count = start
             throw error
         }
 
         let rawTotal: Float = channel.rawTotal
         let channelLossy: Bool = channel.lossy
-        self = channel.finish()
+        self = channel.builder
 
         guard rawTotal > 0 else {
             return
@@ -62,12 +72,12 @@ extension InlineDistributionBasis.Builder {
         if  end > start {
             let scale: Float = weight / rawTotal
             for i: Int in start ..< end {
-                self.weightCDF[i >> 2][i & 3] *= scale
+                self[weight: i] *= scale
             }
         }
     }
 
-    @inlinable consuming func finish() -> InlineDistributionBasis<chunks, Target>? {
+    @inlinable mutating func finish() -> InlineDistributionBasis<chunks, Target>? {
         let count: Int = self.count
         guard count > 0, self.grandTotal > 0 else {
             return nil
@@ -75,44 +85,44 @@ extension InlineDistributionBasis.Builder {
 
         // Insertion sort ascending by final weight (in-place on the stack)
         for i: Int in 1 ..< count {
-            let target: Target? = self.targets[i >> 2][i & 3]
-            let weight: Float = self.weightCDF[i >> 2][i & 3]
+            let target: Target? = self[target: i]
+            let weight: Float = self[weight: i]
             var j: Int = i
             while j > 0 {
                 let prev: Int = j - 1
-                let prevWeight: Float = self.weightCDF[prev >> 2][prev & 3]
+                let prevWeight: Float = self[weight: prev]
                 if  prevWeight <= weight {
                     break
                 }
-                self.targets[j >> 2][j & 3] = self.targets[prev >> 2][prev & 3]
-                self.weightCDF[j >> 2][j & 3] = prevWeight
+                let prevTarget: Target? = self[target: prev]
+                self[target: j] = prevTarget
+                self[weight: j] = prevWeight
                 j = prev
             }
-            self.targets[j >> 2][j & 3] = target
-            self.weightCDF[j >> 2][j & 3] = weight
+            self[target: j] = target
+            self[weight: j] = weight
         }
 
         let activeChunks: Int = (count + 3) >> 2
         let scale: Float = 1 / self.grandTotal
         var sum: Float = 0
 
+        for i: Int in 0 ..< count {
+            let w: Float = self[weight: i]
+            sum = min(1, sum + w * scale)
+            self[weight: i] = sum
+        }
+
+        let tail: Float
         if  self.lossy {
-            for i: Int in 0 ..< count {
-                sum = min(1, sum + self.weightCDF[i >> 2][i & 3] * scale)
-                self.weightCDF[i >> 2][i & 3] = sum
-            }
-            for i: Int in count ..< (activeChunks << 2) {
-                self.weightCDF[i >> 2][i & 3] = sum
-            }
+            tail = sum
         } else {
-            let last: Int = count - 1
-            for i: Int in 0 ..< last {
-                sum = min(1, sum + self.weightCDF[i >> 2][i & 3] * scale)
-                self.weightCDF[i >> 2][i & 3] = sum
-            }
-            for i: Int in last ..< (activeChunks << 2) {
-                self.weightCDF[i >> 2][i & 3] = 1
-            }
+            tail = 1
+            self[weight: count - 1] = 1
+        }
+
+        for i: Int in count ..< (activeChunks << 2) {
+            self[weight: i] = tail
         }
 
         return .init(

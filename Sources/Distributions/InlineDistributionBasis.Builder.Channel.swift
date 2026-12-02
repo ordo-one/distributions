@@ -16,10 +16,6 @@ extension InlineDistributionBasis.Builder {
             self.rawTotal = 0
             self.lossy = false
         }
-
-        @inlinable consuming func finish() -> InlineDistributionBasis<chunks, Target>.Builder {
-            self.builder
-        }
     }
 }
 @available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
@@ -58,8 +54,8 @@ extension InlineDistributionBasis.Builder.Channel {
 
         let i: Int = self.builder.count
         #assert(i < chunks * 4, "InlineDistributionBasis capacity (\(chunks * 4)) exceeded!")
-        self.builder.targets[i >> 2][i & 3] = target
-        self.builder.weightCDF[i >> 2][i & 3] = effective
+        self.builder[target: i] = target
+        self.builder[weight: i] = effective
         self.builder.count = i + 1
     }
 

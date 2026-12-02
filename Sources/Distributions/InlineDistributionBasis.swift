@@ -80,32 +80,13 @@ extension InlineDistributionBasis {
         using random: inout PseudoRandom,
         yield: (Target, Int32) throws(E) -> ()
     ) throws(E) {
-        let N: SIMD4<Float> = .init(repeating: Float.init(count))
-        let u: SIMD4<Float> = .init(
-            repeating: Float.random(in: 0 ..< 1, using: &random.generator)
+        try DistributionBasis<Target>.distribute(
+            count: count,
+            chunks: self.activeChunks,
+            using: &random,
+            cdf: { self.weightCDF[$0] },
+            target: { self.targets[$0][$1] },
+            yield: yield
         )
-        var carry: Int32 = 0
-        for c: Int in 0 ..< self.activeChunks {
-            let weightCDF: SIMD4<Float> = self.weightCDF[c]
-            let n: SIMD4<Int32> = .init((N * weightCDF) + u)
-            let m: SIMD4<Int32> = .init(carry, n[0], n[1], n[2])
-
-            carry = n[3]
-
-            let k: SIMD4<Int32> = n &- m
-
-            if  k.x > 0, let target: Target = self.targets[c][0] {
-                try yield(target, k.x)
-            }
-            if  k.y > 0, let target: Target = self.targets[c][1] {
-                try yield(target, k.y)
-            }
-            if  k.z > 0, let target: Target = self.targets[c][2] {
-                try yield(target, k.z)
-            }
-            if  k.w > 0, let target: Target = self.targets[c][3] {
-                try yield(target, k.w)
-            }
-        }
     }
 }

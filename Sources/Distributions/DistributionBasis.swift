@@ -183,6 +183,32 @@ extension DistributionBasis {
         using random: inout PseudoRandom,
         yield: (Target, Int32) throws(E) -> ()
     ) throws(E) {
+        try Self.distribute(
+            count: count,
+            chunks: chunks,
+            using: &random,
+            cdf: {
+                let i: Int = $0 * 4
+                return .init(
+                    self.weightCDF[i],
+                    self.weightCDF[i + 1],
+                    self.weightCDF[i + 2],
+                    self.weightCDF[i + 3]
+                )
+            },
+            target: { self.targets[$0 * 4 + $1].target },
+            yield: yield
+        )
+    }
+
+    @inlinable @inline(__always) static func distribute<E>(
+        count: Int64,
+        chunks: Int,
+        using random: inout PseudoRandom,
+        cdf: (Int) -> SIMD4<Float>,
+        target: (Int, Int) -> Target?,
+        yield: (Target, Int32) throws(E) -> ()
+    ) throws(E) {
         let N: SIMD4<Float> = .init(repeating: Float.init(count))
         let u: SIMD4<Float> = .init(
             repeating: Float.random(in: 0 ..< 1, using: &random.generator)
@@ -190,13 +216,7 @@ extension DistributionBasis {
         var carry: Int32 = 0
         // uninterrupted simd hot loop
         for c: Int in 0 ..< chunks {
-            let i: Int = c * 4
-            let weightCDF: SIMD4<Float> = .init(
-                self.weightCDF[i],
-                self.weightCDF[i + 1],
-                self.weightCDF[i + 2],
-                self.weightCDF[i + 3]
-            )
+            let weightCDF: SIMD4<Float> = cdf(c)
 
             let n: SIMD4<Int32> = .init((N * weightCDF) + u)
             let m: SIMD4<Int32> = .init(carry, n[0], n[1], n[2])
@@ -205,17 +225,17 @@ extension DistributionBasis {
 
             let k: SIMD4<Int32> = n &- m
 
-            if  k.x > 0 {
-                try yield(self.targets[i].target, k.x)
+            if  k.x > 0, let target: Target = target(c, 0) {
+                try yield(target, k.x)
             }
-            if  k.y > 0 {
-                try yield(self.targets[i + 1].target, k.y)
+            if  k.y > 0, let target: Target = target(c, 1) {
+                try yield(target, k.y)
             }
-            if  k.z > 0 {
-                try yield(self.targets[i + 2].target, k.z)
+            if  k.z > 0, let target: Target = target(c, 2) {
+                try yield(target, k.z)
             }
-            if  k.w > 0 {
-                try yield(self.targets[i + 3].target, k.w)
+            if  k.w > 0, let target: Target = target(c, 3) {
+                try yield(target, k.w)
             }
         }
     }
