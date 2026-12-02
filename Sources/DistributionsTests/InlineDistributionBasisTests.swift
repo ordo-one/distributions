@@ -4,6 +4,9 @@ import Testing
 
 @Suite struct InlineDistributionBasisTests {
     @Test static func FullMassConservation() {
+        guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
+            return
+        }
         let basis: InlineDistributionBasis<2, Int>? = .create {
             $0.channel(weight: 1) {
                 $0.add(0, weight: 3)
@@ -41,6 +44,9 @@ import Testing
     }
 
     @Test static func LossyAdmittedDoesNotReinflateSurvivors() {
+        guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
+            return
+        }
         let basis: InlineDistributionBasis<2, Int>? = .create {
             $0.channel(weight: 1) {
                 $0.add(0, weight: 1, admitted: 1)
@@ -75,6 +81,9 @@ import Testing
     }
 
     @Test static func FullyRejectedChannelPreservesOtherChannelShare() {
+        guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
+            return
+        }
         // Channel A (weight 3) has all mass rejected; Channel B (weight 1) is fully admitted.
         // Channel B must receive 1/4 = 25% of draws, NOT 100%.
         let basis: InlineDistributionBasis<1, Int>? = .create {
@@ -110,6 +119,9 @@ import Testing
     }
 
     @Test static func InactiveOrEmptyChannelsIgnoredAndNilWhenNothingSurvives() {
+        guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
+            return
+        }
         let none: InlineDistributionBasis<1, Int>? = .create {
             $0.channel(weight: 1) {
                 $0.add(0, weight: 2, admitted: 0)
@@ -144,6 +156,9 @@ import Testing
 
     @Test(arguments: [1, 2, 3, 4, 5, 7, 8, 12, 15, 16])
     static func SimdChunkBoundariesNeverAccessPadding(_ targetCount: Int) {
+        guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
+            return
+        }
         let basis: InlineDistributionBasis<4, Int>? = .create {
             $0.channel(weight: 1) {
                 for i: Int in 0 ..< targetCount {
@@ -170,5 +185,37 @@ import Testing
 
         let meanDrawn: Double = Double.init(drawnTotal) / Double.init(trials)
         #expect(abs(meanDrawn - 100) < 0.2)
+    }
+
+    @Test static func ThrowingChannelRollsBackUnfinishedEntries() {
+        guard #available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *) else {
+            return
+        }
+        struct SampleError: Error {}
+
+        let basis: InlineDistributionBasis<1, Int>? = .create {
+            $0.channel(weight: 1) {
+                $0.add(1, weight: 1)
+            }
+            do {
+                try $0.channel(weight: 10) {
+                    $0.add(2, weight: 5)
+                    throw SampleError.init()
+                }
+            } catch {
+            }
+        }
+        guard let basis: InlineDistributionBasis<1, Int> else {
+            Issue.record("expected non-nil basis")
+            return
+        }
+
+        var random: PseudoRandom = .init(seed: 5)
+        var total: Int64 = 0
+        basis.distribute(count: 100, using: &random) {
+            #expect($0 == 1)
+            total += Int64.init($1)
+        }
+        #expect(total == 100)
     }
 }

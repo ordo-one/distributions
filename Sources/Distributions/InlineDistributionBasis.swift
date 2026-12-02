@@ -5,7 +5,10 @@ import Random
 /// `chunks * 4` targets.
 ///
 /// Unlike ``DistributionBasis``, all target and CDF storage lives inline in fixed-size
-/// `InlineArray`s, avoiding heap allocations on hot per-tick paths.
+/// `InlineArray`s, avoiding heap allocations on hot paths whose target count has a static
+/// upper bound. Callers whose target count is not statically bounded should use
+/// ``DistributionBasis`` instead.
+@available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
 @frozen public struct InlineDistributionBasis<let chunks: Int, Target> {
     @usableFromInline var weightCDF: InlineArray<chunks, SIMD4<Float>>
     @usableFromInline var targets: InlineArray<chunks, InlineArray<4, Target?>>
@@ -21,11 +24,22 @@ import Random
         self.activeChunks = activeChunks
     }
 }
+@available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
 extension InlineDistributionBasis: Sendable where Target: Sendable {}
+@available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
 extension InlineDistributionBasis {
+    /// The maximum number of targets with positive admitted weight this basis can hold
+    /// (`chunks * 4`).
+    @inlinable public static var capacity: Int { chunks * 4 }
+
     /// Creates a stack-allocated distribution basis using a channel builder.
     ///
-    /// Returns `nil` if no target receives positive admitted weight.
+    /// -   Precondition:
+    ///     The total number of targets added with positive admitted weight across all channels
+    ///     must not exceed ``capacity`` (`chunks * 4`); exceeding it traps.
+    ///
+    /// -   Returns:
+    ///     A new basis, or `nil` if no target receives positive admitted weight.
     @inlinable public static func create<E>(
         _ build: (inout Builder) throws(E) -> ()
     ) throws(E) -> Self? {
@@ -34,6 +48,7 @@ extension InlineDistributionBasis {
         return builder.finish()
     }
 }
+@available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
 extension InlineDistributionBasis {
     /// Distributes counts from each element of `sources` and passes non-zero bins to `yield`.
     ///

@@ -3,7 +3,7 @@ import PackageDescription
 
 let package: Package = .init(
     name: "benchmarks",
-    platforms: [.macOS(.v26), .iOS(.v26), .tvOS(.v26), .visionOS(.v26), .watchOS(.v26)],
+    platforms: [.macOS(.v15), .iOS(.v18), .tvOS(.v18), .visionOS(.v2), .watchOS(.v11)],
     products: [
     ],
     dependencies: [
@@ -12,6 +12,18 @@ let package: Package = .init(
         .package(url: "https://github.com/ordo-one/package-benchmark", from: "1.4.0"),
     ],
     targets: [
+        .executableTarget(
+            name: "DistributionsBenchmarks",
+            dependencies: [
+                .product(name: "Distributions", package: "distributions"),
+                .product(name: "Random", package: "distributions"),
+                .product(name: "Benchmark", package: "package-benchmark"),
+            ],
+            path: "Benchmarks/DistributionsBenchmarks",
+            plugins: [
+                .plugin(name: "BenchmarkPlugin", package: "package-benchmark")
+            ]
+        ),
         .executableTarget(
             name: "RandomBenchmarks",
             dependencies: [

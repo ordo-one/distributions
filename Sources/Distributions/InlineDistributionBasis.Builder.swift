@@ -1,3 +1,4 @@
+@available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
 extension InlineDistributionBasis {
     /// A stack-allocated builder that collects one or more normalization channels into an
     /// ``InlineDistributionBasis``.
@@ -17,6 +18,7 @@ extension InlineDistributionBasis {
         }
     }
 }
+@available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
 extension InlineDistributionBasis.Builder {
     /// Adds a normalization channel whose full pre-rejection mass contributes `weight` to the
     /// distribution.
@@ -33,17 +35,18 @@ extension InlineDistributionBasis.Builder {
         }
 
         let start: Int = self.count
-        var rawTotal: Float = 0
-        var channelLossy: Bool = false
-
-        try withUnsafeMutablePointer(
-            to: &self
-        ) { (pointer: UnsafeMutablePointer<Self>) throws(E) in
-            var channel: Channel = .init(builder: pointer)
+        var channel: Channel = .init(builder: consume self)
+        do {
             try body(&channel)
-            rawTotal = channel.rawTotal
-            channelLossy = channel.lossy
+        } catch {
+            self = channel.finish()
+            self.count = start
+            throw error
         }
+
+        let rawTotal: Float = channel.rawTotal
+        let channelLossy: Bool = channel.lossy
+        self = channel.finish()
 
         guard rawTotal > 0 else {
             return
