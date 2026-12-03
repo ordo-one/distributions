@@ -20,16 +20,16 @@ extension InlineDistributionBasis.Builder {
 }
 @available(macOS 26, iOS 26, tvOS 26, visionOS 26, watchOS 26, *)
 extension InlineDistributionBasis.Builder.Channel {
-    /// Adds a target to the current normalization channel.
+    /// Adds `weight` to the channel’s normalization denominator and allocates it to `target`.
     ///
     /// To leave part of a target’s weight unallocated without redistributing it to other
     /// targets in the channel, pass the allocated portion here and the remainder to
     /// ``reject(weight:)``.
     ///
     /// -   Precondition:
-    ///     The total number of targets added with positive weight across all channels must not
+    ///     The total number of targets accepted with positive weight across all channels must not
     ///     exceed ``InlineDistributionBasis/capacity`` (`chunks * 4`); exceeding it traps.
-    @inlinable public mutating func add(_ target: Target, weight: Float) {
+    @inlinable public mutating func accept(weight: Float, target: Target) {
         guard weight > 0 else {
             return
         }

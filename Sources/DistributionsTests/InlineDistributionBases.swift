@@ -10,11 +10,11 @@ import Testing
         let basis: InlineDistributionBasis<2, Int> = try #require(
             .create {
                 $0.channel(weight: 1) {
-                    $0.add(0, weight: 3)
-                    $0.add(1, weight: 1)
-                    $0.add(2, weight: 2)
-                    $0.add(3, weight: 4)
-                    $0.add(4, weight: 5)
+                    $0.accept(weight: 3, target: 0)
+                    $0.accept(weight: 1, target: 1)
+                    $0.accept(weight: 2, target: 2)
+                    $0.accept(weight: 4, target: 3)
+                    $0.accept(weight: 5, target: 4)
                 }
             }
         )
@@ -48,9 +48,9 @@ import Testing
         let basis: InlineDistributionBasis<2, Int> = try #require(
             .create {
                 $0.channel(weight: 1) {
-                    $0.add(0, weight: 1)
+                    $0.accept(weight: 1, target: 0)
                     $0.reject(weight: 3)
-                    $0.add(2, weight: 1)
+                    $0.accept(weight: 1, target: 2)
                     $0.reject(weight: 1)
                     $0.reject(weight: 4)
                 }
@@ -89,8 +89,8 @@ import Testing
                     $0.reject(weight: 1)
                 }
                 $0.channel(weight: 1) {
-                    $0.add(1, weight: 1)
-                    $0.add(2, weight: 3)
+                    $0.accept(weight: 1, target: 1)
+                    $0.accept(weight: 3, target: 2)
                 }
             }
         )
@@ -121,7 +121,7 @@ import Testing
                 $0.reject(weight: 3)
             }
             $0.channel(weight: 0) {
-                $0.add(1, weight: 5)
+                $0.accept(weight: 5, target: 1)
             }
         }
         #expect(none == nil)
@@ -131,7 +131,7 @@ import Testing
             .create {
                 $0.channel(weight: 5) { _ in }
                 $0.channel(weight: 1) {
-                    $0.add(7, weight: 1)
+                    $0.accept(weight: 1, target: 7)
                 }
             }
         )
@@ -155,7 +155,7 @@ import Testing
                 $0.channel(weight: 1) {
                     for i: Int in 0 ..< targetCount {
                         let weight: Float = .init(targetCount - i)
-                        $0.add(i, weight: 0.5 * weight)
+                        $0.accept(weight: 0.5 * weight, target: i)
                         $0.reject(weight: 0.5 * weight)
                     }
                 }
@@ -187,11 +187,11 @@ import Testing
         let basis: InlineDistributionBasis<1, Int> = try #require(
             .create { (builder: inout InlineDistributionBasis<1, Int>.Builder) in
                 builder.channel(weight: 1) {
-                    $0.add(1, weight: 1)
+                    $0.accept(weight: 1, target: 1)
                 }
                 #expect(throws: SampleError.self) {
                     try builder.channel(weight: 10) {
-                        $0.add(2, weight: 5)
+                        $0.accept(weight: 5, target: 2)
                         throw SampleError.init()
                     }
                 }

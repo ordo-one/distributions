@@ -104,9 +104,9 @@ let benchmarks: @Sendable () -> Void = {
                                 if  i == 0 {
                                     $0.reject(weight: weightsPrimary[i])
                                 } else {
-                                    $0.add(
-                                        .init(channel: .primary, id: UInt8.init(i)),
-                                        weight: weightsPrimary[i]
+                                    $0.accept(
+                                        weight: weightsPrimary[i],
+                                        target: .init(channel: .primary, id: UInt8.init(i))
                                     )
                                 }
                             }
@@ -175,9 +175,9 @@ let benchmarks: @Sendable () -> Void = {
                                 if  i == 0 {
                                     $0.reject(weight: weightsPrimary[i])
                                 } else {
-                                    $0.add(
-                                        .init(channel: .primary, id: UInt8.init(i)),
-                                        weight: weightsPrimary[i]
+                                    $0.accept(
+                                        weight: weightsPrimary[i],
+                                        target: .init(channel: .primary, id: UInt8.init(i))
                                     )
                                 }
                             }
@@ -187,9 +187,9 @@ let benchmarks: @Sendable () -> Void = {
                                 if  i == 0 {
                                     $0.reject(weight: weightsSecondary[i])
                                 } else {
-                                    $0.add(
-                                        .init(channel: .secondary, id: UInt8.init(i)),
-                                        weight: weightsSecondary[i]
+                                    $0.accept(
+                                        weight: weightsSecondary[i],
+                                        target: .init(channel: .secondary, id: UInt8.init(i))
                                     )
                                 }
                             }
@@ -278,9 +278,9 @@ let benchmarks: @Sendable () -> Void = {
                                 if  i == 0 || !openMask[i] {
                                     $0.reject(weight: weightsPrimary[i])
                                 } else {
-                                    $0.add(
-                                        .init(channel: .primary, id: UInt8.init(i)),
-                                        weight: weightsPrimary[i]
+                                    $0.accept(
+                                        weight: weightsPrimary[i],
+                                        target: .init(channel: .primary, id: UInt8.init(i))
                                     )
                                 }
                             }
@@ -290,9 +290,9 @@ let benchmarks: @Sendable () -> Void = {
                                 if  i == 0 || !openMask[i] {
                                     $0.reject(weight: weightsSecondary[i])
                                 } else {
-                                    $0.add(
-                                        .init(channel: .secondary, id: UInt8.init(i)),
-                                        weight: weightsSecondary[i]
+                                    $0.accept(
+                                        weight: weightsSecondary[i],
+                                        target: .init(channel: .secondary, id: UInt8.init(i))
                                     )
                                 }
                             }
