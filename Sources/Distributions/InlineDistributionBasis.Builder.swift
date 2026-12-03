@@ -33,7 +33,7 @@ extension InlineDistributionBasis.Builder {
     /// Adds a normalization channel whose full pre-rejection mass contributes `weight` to the
     /// distribution.
     ///
-    /// Channels with `weight <= 0`, or channels in which no positive target weight is added or
+    /// Channels with `weight <= 0`, or channels in which no positive target weight is accepted or
     /// rejected, are ignored. If every target in the channel is rejected, `weight` still
     /// contributes to the distribution’s total mass so other channels do not absorb its share.
     @inlinable public mutating func channel<E>(

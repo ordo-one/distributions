@@ -34,7 +34,7 @@ extension InlineDistributionBasis {
     /// Creates a stack-allocated distribution basis using a channel builder.
     ///
     /// -   Precondition:
-    ///     The total number of targets added with positive weight across all channels must not
+    ///     The total number of targets accepted with positive weight across all channels must not
     ///     exceed ``capacity`` (`chunks * 4`); exceeding it traps.
     ///
     /// -   Returns:
