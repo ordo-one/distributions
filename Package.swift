@@ -11,7 +11,7 @@ let package: Package = .init(
     dependencies: [
         .package(url: "https://github.com/apple/swift-numerics", from: "1.0.3"),
         .package(url: "https://github.com/ordo-one/dollup", from: "1.0.1"),
-        .package(url: "https://github.com/ordo-one/lexic", from: "1.6.0"),
+        .package(url: "https://github.com/ordo-one/lexic", "1.6.0" ..< "3.0.0"),
     ],
     targets: [
         .target(
